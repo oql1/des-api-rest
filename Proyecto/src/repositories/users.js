@@ -1,38 +1,44 @@
-import { hashPassword } from "../utils/passwords.js";
+import { pool } from "../config/database.js";
 
-// Almacenamiento en memoria; las contraseñas de ejemplo se guardan como hashes.
-const users = [
-  { id: 1, username: "Alice", email: "alice@example.com", role: "admin", password: await hashPassword("Alice123!") },
-  { id: 2, username: "Bob", email: "bob@example.com", role: "user", password: await hashPassword("Bob12345!") },
-];
+export function createUserRepository(database) {
+  return {
+    async findAll() {
+      const result = await database.query("SELECT id, username, email, password, role FROM public.api_users ORDER BY id");
+      return result.rows;
+    },
 
-let nextId = Math.max(...users.map((user) => user.id), 0) + 1;
+    async findById(id) {
+      const result = await database.query("SELECT id, username, email, password, role FROM public.api_users WHERE id = $1", [id]);
+      return result.rows[0];
+    },
 
-export const userRepository = {
-  async findAll() {
-    return users.map((user) => ({ ...user }));
-  },
+    async findByEmail(email) {
+      const result = await database.query("SELECT id, username, email, password, role FROM public.api_users WHERE email = $1", [email]);
+      return result.rows[0];
+    },
 
-  async findById(id) {
-    const user = users.find((user) => user.id === id);
-    return user ? { ...user } : undefined;
-  },
+    async create({ username, email, password, role }) {
+      try {
+        const result = await database.query(
+          `INSERT INTO public.api_users (username, email, password, role)
+           VALUES ($1, $2, $3, $4)
+           RETURNING id, username, email, password, role`,
+          [username, email, password, role],
+        );
+        return result.rows[0];
+      } catch (error) {
+        if (error.code === "23505" && error.constraint === "api_users_email_key") return undefined;
+        throw error;
+      }
+    },
 
-  async findByEmail(email) {
-    const user = users.find((user) => user.email === email);
-    return user ? { ...user } : undefined;
-  },
+    async delete(id) {
+      const result = await database.query(
+        "DELETE FROM public.api_users WHERE id = $1 RETURNING id, username, email, password, role", [id],
+      );
+      return result.rows[0];
+    },
+  };
+}
 
-  async create(data) {
-    if (users.some((user) => user.email === data.email)) return undefined;
-    const user = { ...data, id: nextId++ };
-    users.push(user);
-    return { ...user };
-  },
-
-  async delete(id) {
-    const index = users.findIndex((user) => user.id === id);
-    if (index === -1) return undefined;
-    return { ...users.splice(index, 1)[0] };
-  },
-};
+export const userRepository = createUserRepository(pool);

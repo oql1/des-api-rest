@@ -1,6 +1,40 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import request from "supertest";
+import { userRepository } from "../src/repositories/users.js";
+import { hashPassword } from "../src/utils/passwords.js";
+
+function createTestUserRepository() {
+  const users = [];
+  let nextId = 1;
+
+  return {
+    async findAll() {
+      return users.map((user) => ({ ...user }));
+    },
+    async findById(id) {
+      return users.find((user) => user.id === id);
+    },
+    async findByEmail(email) {
+      return users.find((user) => user.email === email);
+    },
+    async create(data) {
+      if (users.some((user) => user.email === data.email)) return undefined;
+      const user = { ...data, id: nextId++ };
+      users.push(user);
+      return { ...user };
+    },
+    async delete(id) {
+      const index = users.findIndex((user) => user.id === id);
+      if (index < 0) return undefined;
+      return users.splice(index, 1)[0];
+    },
+  };
+}
+
+Object.assign(userRepository, createTestUserRepository());
+await userRepository.create({ username: "Alice", email: "alice@example.com", role: "admin", password: await hashPassword("Alice123!") });
+await userRepository.create({ username: "Bob", email: "bob@example.com", role: "user", password: await hashPassword("Bob12345!") });
 
 process.env.JWT_SECRET = "test-secret-for-supertest-at-least-32-characters";
 const { default: app } = await import("../src/app.js");
