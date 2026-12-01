@@ -15,7 +15,7 @@ router.use(authenticate, loadCurrentUser);
  *     summary: Listar usuarios (solo administradores)
  *     responses:
  *       '200':
- *         description: Lista de usuarios sin contraseñas ni hashes.
+ *         description: Lista de usuarios.
  *         content:
  *           application/json:
  *             schema:
@@ -41,13 +41,13 @@ router.get("/", requireAdmin, async (req, res) => {
  *       schema:
  *         type: integer
  *         minimum: 1
- *       description: ID del usuario.
+ *       description: Identificador del usuario.
  *   get:
  *     tags: [Usuarios]
  *     summary: Consultar un usuario (administrador o propietario)
  *     responses:
  *       '200':
- *         description: Usuario sin contraseña ni hash.
+ *         description: Usuario encontrado.
  *         content:
  *           application/json:
  *             schema:
@@ -74,7 +74,7 @@ router.get("/:id", requireAdminOrOwner, async (req, res) => {
  *     summary: Eliminar un usuario (administrador o propietario)
  *     responses:
  *       '200':
- *         description: Usuario eliminado, sin contraseña ni hash.
+ *         description: Usuario eliminado.
  *         content:
  *           application/json:
  *             schema:

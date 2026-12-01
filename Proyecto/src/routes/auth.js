@@ -11,7 +11,7 @@ const router = Router();
  * /api/auth/register:
  *   post:
  *     tags: [Autenticación]
- *     summary: Registrar una cuenta
+ *     summary: Registrar un usuario
  *     security: []
  *     requestBody:
  *       required: true
@@ -19,13 +19,9 @@ const router = Router();
  *         application/json:
  *           schema:
  *             $ref: '#/components/schemas/RegisterInput'
- *           example:
- *             username: Carla
- *             email: carla@example.com
- *             password: Carla123!
  *     responses:
  *       '201':
- *         description: Usuario registrado, sin contraseña ni hash.
+ *         description: Usuario registrado.
  *         content:
  *           application/json:
  *             schema:
@@ -36,12 +32,19 @@ const router = Router();
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ValidationError'
+ *             example:
+ *               error: Invalid user data
+ *               details:
+ *                 - field: username
+ *                   message: 'Too small: expected string to have >=1 characters'
  *       '409':
  *         description: Correo ya registrado.
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Error'
+ *             example:
+ *               error: Email already registered
  */
 router.post("/register", async (req, res) => {
   const result = userSchema.safeParse(req.body);
@@ -67,7 +70,7 @@ router.post("/register", async (req, res) => {
  * /api/auth/login:
  *   post:
  *     tags: [Autenticación]
- *     summary: Iniciar sesión y obtener un JWT
+ *     summary: Iniciar sesión
  *     security: []
  *     requestBody:
  *       required: true
@@ -75,12 +78,9 @@ router.post("/register", async (req, res) => {
  *         application/json:
  *           schema:
  *             $ref: '#/components/schemas/LoginInput'
- *           example:
- *             email: alice@example.com
- *             password: Alice123!
  *     responses:
  *       '200':
- *         description: JWT válido durante una hora.
+ *         description: Token de acceso válido durante una hora.
  *         content:
  *           application/json:
  *             schema:
@@ -91,6 +91,8 @@ router.post("/register", async (req, res) => {
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Error'
+ *             example:
+ *               error: Invalid email or password
  */
 router.post("/login", async (req, res) => {
   const result = loginSchema.safeParse(req.body);

@@ -8,7 +8,7 @@ export const swaggerSpec = swaggerJsdoc({
     info: {
       title: "API del proyecto final",
       version: "1.0.0",
-      description: "Registro, inicio de sesión y administración de usuarios en memoria.",
+      description: "Registro, inicio de sesión y administración de usuarios.",
     },
     servers: [{ url: "/" }],
     tags: [{ name: "Autenticación" }, { name: "Usuarios" }],
