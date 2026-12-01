@@ -7,7 +7,10 @@ import docsRoutes from "./routes/docs.js";
 const app = express();
 
 app.use(express.json());
-app.use(morgan("dev"));
+
+if (process.env.NODE_ENV !== "production") {
+  app.use(morgan("dev"));
+}
 
 // El registro y el login son públicos; los recursos requieren un JWT válido.
 app.use("/api/auth", authRoutes);
