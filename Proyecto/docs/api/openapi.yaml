@@ -3,7 +3,7 @@ openapi: 3.0.3
 info:
   title: API del proyecto final
   version: 1.0.0
-  description: Registro, inicio de sesión y administración de usuarios.
+  description: Administración de usuarios, proyectos y tareas.
 
 servers:
   - url: /
@@ -11,6 +11,8 @@ servers:
 tags:
   - name: Autenticación
   - name: Usuarios
+  - name: Proyectos
+  - name: Tareas
 
 security:
   - bearerAuth: []
@@ -143,6 +145,214 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /api/projects:
+    get:
+      tags: [Proyectos]
+      summary: Listar proyectos propios
+      responses:
+        '200':
+          description: Lista de proyectos.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Project'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Proyectos]
+      summary: Crear un proyecto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectInput'
+      responses:
+        '201':
+          description: Proyecto creado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/projects/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ResourceId'
+    get:
+      tags: [Proyectos]
+      summary: Consultar un proyecto propio
+      responses:
+        '200':
+          description: Proyecto encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '400':
+          $ref: '#/components/responses/InvalidId'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/ProjectNotFound'
+    patch:
+      tags: [Proyectos]
+      summary: Actualizar un proyecto propio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectUpdate'
+      responses:
+        '200':
+          description: Proyecto actualizado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/ProjectNotFound'
+    delete:
+      tags: [Proyectos]
+      summary: Eliminar un proyecto propio y sus tareas
+      responses:
+        '200':
+          description: Proyecto eliminado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '400':
+          $ref: '#/components/responses/InvalidId'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/ProjectNotFound'
+  /api/projects/{id}/tasks:
+    post:
+      tags: [Tareas]
+      summary: Crear una tarea en un proyecto propio
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskInput'
+      responses:
+        '201':
+          description: Tarea creada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/ProjectNotFound'
+  /api/tasks:
+    get:
+      tags: [Tareas]
+      summary: Listar tareas propias
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [pending, in_progress, done]
+        - in: query
+          name: priority
+          schema:
+            type: string
+            enum: [low, medium, high]
+        - in: query
+          name: projectId
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Lista de tareas.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/tasks/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ResourceId'
+    get:
+      tags: [Tareas]
+      summary: Consultar una tarea propia
+      responses:
+        '200':
+          description: Tarea encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/InvalidId'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/TaskNotFound'
+    patch:
+      tags: [Tareas]
+      summary: Actualizar una tarea propia
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskUpdate'
+      responses:
+        '200':
+          description: Tarea actualizada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/TaskNotFound'
+    delete:
+      tags: [Tareas]
+      summary: Eliminar una tarea propia
+      responses:
+        '200':
+          description: Tarea eliminada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/InvalidId'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/TaskNotFound'
+
 components:
   securitySchemes:
     bearerAuth:
@@ -246,6 +456,141 @@ components:
               message:
                 type: string
 
+    ProjectInput:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Proyecto personal
+        description:
+          type: string
+          maxLength: 2000
+          default: ''
+          example: Organización de tareas
+    ProjectUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Proyecto personal
+        description:
+          type: string
+          maxLength: 2000
+          example: Organización de tareas
+    Project:
+      type: object
+      required: [id, ownerId, name, description, createdAt]
+      properties:
+        id:
+          type: integer
+          example: 1
+        ownerId:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Proyecto personal
+        description:
+          type: string
+          example: Organización de tareas
+        createdAt:
+          type: string
+          format: date-time
+    TaskInput:
+      type: object
+      additionalProperties: false
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: Crear primera tarea
+        description:
+          type: string
+          maxLength: 2000
+          default: ''
+          example: Descripción de la tarea
+        status:
+          type: string
+          enum: [pending, in_progress, done]
+          default: pending
+        priority:
+          type: string
+          enum: [low, medium, high]
+          default: medium
+        dueDate:
+          type: string
+          format: date
+          nullable: true
+          default: null
+          example: '2027-01-31'
+    TaskUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: Crear primera tarea
+        description:
+          type: string
+          maxLength: 2000
+          example: Descripción de la tarea
+        status:
+          type: string
+          enum: [pending, in_progress, done]
+        priority:
+          type: string
+          enum: [low, medium, high]
+        dueDate:
+          type: string
+          format: date
+          nullable: true
+          example: '2027-01-31'
+    Task:
+      type: object
+      required: [id, projectId, title, description, status, priority, dueDate, createdAt]
+      properties:
+        id:
+          type: integer
+          example: 1
+        projectId:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: Crear primera tarea
+        description:
+          type: string
+          example: Descripción de la tarea
+        status:
+          type: string
+          enum: [pending, in_progress, done]
+          example: pending
+        priority:
+          type: string
+          enum: [low, medium, high]
+          example: medium
+        dueDate:
+          type: string
+          format: date
+          nullable: true
+          example: '2027-01-31'
+        createdAt:
+          type: string
+          format: date-time
+
   responses:
     Forbidden:
       description: Permisos insuficientes.
@@ -273,3 +618,47 @@ components:
             $ref: '#/components/schemas/Error'
           example:
             error: User not found
+
+    InvalidId:
+      description: Identificador inválido.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: Invalid ID
+    InvalidRequest:
+      description: Datos o identificador inválidos.
+      content:
+        application/json:
+          schema:
+            oneOf:
+              - $ref: '#/components/schemas/ValidationError'
+              - $ref: '#/components/schemas/Error'
+    ProjectNotFound:
+      description: Proyecto no encontrado.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: Project not found
+    TaskNotFound:
+      description: Tarea no encontrada.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: Task not found
+
+  parameters:
+    ResourceId:
+      in: path
+      name: id
+      required: true
+      description: Identificador del recurso.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 2147483647
