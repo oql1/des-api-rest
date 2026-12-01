@@ -1,6 +1,6 @@
 import { Router } from "express";
 import authenticate from "../middlewares/auth.js";
-import { deleteUser, findUserById, getUsers } from "../data/users.js";
+import { deleteUser, findUserById, getUsers } from "../services/users.js";
 
 const router = Router();
 
@@ -24,8 +24,8 @@ router.use(authenticate);
  *       '401':
  *         $ref: '#/components/responses/Unauthorized'
  */
-router.get("/", (req, res) => {
-  res.json(getUsers());
+router.get("/", async (req, res) => {
+  res.json(await getUsers());
 });
 
 /**
@@ -54,8 +54,8 @@ router.get("/", (req, res) => {
  *       '404':
  *         $ref: '#/components/responses/NotFound'
  */
-router.get("/:id", (req, res) => {
-  const user = findUserById(Number(req.params.id));
+router.get("/:id", async (req, res) => {
+  const user = await findUserById(Number(req.params.id));
   if (!user) return res.status(404).json({ error: "User not found" });
 
   res.json(user);
@@ -79,8 +79,8 @@ router.get("/:id", (req, res) => {
  *       '404':
  *         $ref: '#/components/responses/NotFound'
  */
-router.delete("/:id", (req, res) => {
-  const deletedUser = deleteUser(Number(req.params.id));
+router.delete("/:id", async (req, res) => {
+  const deletedUser = await deleteUser(Number(req.params.id));
   if (!deletedUser) return res.status(404).json({ error: "User not found" });
 
   res.json(deletedUser);

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { authenticateUser, createUser } from "../data/users.js";
+import { authenticateUser, createUser } from "../services/users.js";
 import { loginSchema } from "../schemas/auth.js";
 import { userSchema } from "../schemas/users.js";
 import { signAccessToken } from "../utils/tokens.js";

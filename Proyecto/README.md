@@ -54,6 +54,8 @@ Usuarios de ejemplo para desarrollo:
 Puedes registrarte sin JWT o iniciar sesión con uno de estos usuarios de ejemplo.
 Cada usuario nuevo puede iniciar sesión con su propio correo y contraseña.
 Los usuarios se guardan en memoria y se restablecen al reiniciar el servidor.
+El repositorio en `src/repositories/users.js` encapsula ese almacenamiento;
+`src/services/users.js` gestiona las contraseñas y los datos públicos.
 Las peticiones de ejemplo están en `requests.http`.
 
 ## Documentación
