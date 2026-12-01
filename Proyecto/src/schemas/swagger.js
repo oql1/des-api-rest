@@ -9,6 +9,7 @@
  *         - id
  *         - name
  *         - email
+ *         - role
  *       properties:
  *         id:
  *           type: integer
@@ -20,6 +21,9 @@
  *         email:
  *           type: string
  *           format: email
+ *         role:
+ *           type: string
+ *           enum: [admin, user]
  *     RegisterInput:
  *       type: object
  *       additionalProperties: false
@@ -93,8 +97,14 @@
  *               message:
  *                 type: string
  *   responses:
+ *     Forbidden:
+ *       description: El usuario no tiene permiso para realizar la acción.
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: "#/components/schemas/Error"
  *     Unauthorized:
- *       description: JWT ausente, inválido o expirado.
+ *       description: JWT ausente, inválido o expirado, o usuario inexistente.
  *       content:
  *         application/json:
  *           schema:

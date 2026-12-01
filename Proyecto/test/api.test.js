@@ -21,6 +21,7 @@ test("POST /api/auth/register crea el usuario y permite verificar su perfil", as
     id: registration.body.id,
     name: newUser.name,
     email: newUser.email,
+    role: "user",
   };
   assert.deepEqual(registration.body, expectedUser);
 
@@ -38,12 +39,40 @@ test("POST /api/auth/register crea el usuario y permite verificar su perfil", as
 
   assert.deepEqual(user.body, expectedUser);
 
-  const list = await request(app)
+  await request(app)
     .get("/api/users")
     .set("Authorization", `Bearer ${login.body.accessToken}`)
+    .expect(403);
+
+  await request(app)
+    .get("/api/users/1")
+    .set("Authorization", `Bearer ${login.body.accessToken}`)
+    .expect(403);
+  await request(app)
+    .delete("/api/users/1")
+    .set("Authorization", `Bearer ${login.body.accessToken}`)
+    .expect(403);
+
+  const adminLogin = await request(app)
+    .post("/api/auth/login")
+    .send({ email: "alice@example.com", password: "Alice123!" })
+    .expect(200);
+  const adminToken = adminLogin.body.accessToken;
+  const list = await request(app)
+    .get("/api/users")
+    .set("Authorization", `Bearer ${adminToken}`)
     .expect(200);
   assert.ok(list.body.some((item) => item.id === expectedUser.id));
   assert.ok(list.body.every((item) => !("password" in item)));
+  await request(app)
+    .get(`/api/users/${registration.body.id}`)
+    .set("Authorization", `Bearer ${adminToken}`)
+    .expect(200);
+
+  await request(app)
+    .post("/api/auth/register")
+    .send({ ...newUser, email: "escalation@example.com", role: "admin" })
+    .expect(400);
 
   await request(app).post("/api/auth/register").send(newUser).expect(409);
 
@@ -56,6 +85,10 @@ test("POST /api/auth/register crea el usuario y permite verificar su perfil", as
   await request(app)
     .get(`/api/users/${registration.body.id}`)
     .set("Authorization", `Bearer ${login.body.accessToken}`)
+    .expect(401);
+  await request(app)
+    .get(`/api/users/${registration.body.id}`)
+    .set("Authorization", `Bearer ${adminToken}`)
     .expect(404);
   await request(app)
     .post("/api/auth/login")
@@ -74,6 +107,22 @@ test("el registro concurrente conserva correos únicos", async () => {
     request(app).post("/api/auth/register").send(newUser),
   ]);
   assert.deepEqual(responses.map((response) => response.status).sort(), [201, 409]);
+});
+
+test("un administrador puede eliminar otro usuario", async () => {
+  const registration = await request(app)
+    .post("/api/auth/register")
+    .send({ name: "Delete User", email: "delete@example.com", password: "Supertest123!" })
+    .expect(201);
+  const login = await request(app)
+    .post("/api/auth/login")
+    .send({ email: "alice@example.com", password: "Alice123!" })
+    .expect(200);
+  const response = await request(app)
+    .delete(`/api/users/${registration.body.id}`)
+    .set("Authorization", `Bearer ${login.body.accessToken}`)
+    .expect(200);
+  assert.deepEqual(response.body, registration.body);
 });
 
 test("GET /api/users rechaza peticiones sin token", async () => {

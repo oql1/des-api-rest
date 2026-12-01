@@ -18,7 +18,7 @@ export async function findUserById(id) {
 export async function createUser({ password, ...data }) {
   const email = data.email.trim().toLowerCase();
   const hashedPassword = await hashPassword(password);
-  return sanitizeUser(await userRepository.create({ ...data, email, password: hashedPassword }));
+  return sanitizeUser(await userRepository.create({ ...data, email, password: hashedPassword, role: "user" }));
 }
 
 export async function authenticateUser(email, password) {

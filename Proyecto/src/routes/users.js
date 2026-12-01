@@ -1,17 +1,18 @@
 import { Router } from "express";
 import authenticate from "../middlewares/auth.js";
+import { loadCurrentUser, requireAdmin, requireAdminOrOwner } from "../middlewares/authorize.js";
 import { deleteUser, findUserById, getUsers } from "../services/users.js";
 
 const router = Router();
 
-router.use(authenticate);
+router.use(authenticate, loadCurrentUser);
 
 /**
  * @swagger
  * /api/users:
  *   get:
  *     tags: [Usuarios]
- *     summary: Listar usuarios
+ *     summary: Listar usuarios (solo administradores)
  *     responses:
  *       '200':
  *         description: Lista de usuarios sin contraseñas ni hashes.
@@ -23,8 +24,10 @@ router.use(authenticate);
  *                 $ref: '#/components/schemas/User'
  *       '401':
  *         $ref: '#/components/responses/Unauthorized'
+ *       '403':
+ *         $ref: '#/components/responses/Forbidden'
  */
-router.get("/", async (req, res) => {
+router.get("/", requireAdmin, async (req, res) => {
   res.json(await getUsers());
 });
 
@@ -41,7 +44,7 @@ router.get("/", async (req, res) => {
  *       description: ID del usuario.
  *   get:
  *     tags: [Usuarios]
- *     summary: Consultar un usuario
+ *     summary: Consultar un usuario (administrador o propietario)
  *     responses:
  *       '200':
  *         description: Usuario sin contraseña ni hash.
@@ -51,10 +54,12 @@ router.get("/", async (req, res) => {
  *               $ref: '#/components/schemas/User'
  *       '401':
  *         $ref: '#/components/responses/Unauthorized'
+ *       '403':
+ *         $ref: '#/components/responses/Forbidden'
  *       '404':
  *         $ref: '#/components/responses/NotFound'
  */
-router.get("/:id", async (req, res) => {
+router.get("/:id", requireAdminOrOwner, async (req, res) => {
   const user = await findUserById(Number(req.params.id));
   if (!user) return res.status(404).json({ error: "User not found" });
 
@@ -66,7 +71,7 @@ router.get("/:id", async (req, res) => {
  * /api/users/{id}:
  *   delete:
  *     tags: [Usuarios]
- *     summary: Eliminar un usuario
+ *     summary: Eliminar un usuario (administrador o propietario)
  *     responses:
  *       '200':
  *         description: Usuario eliminado, sin contraseña ni hash.
@@ -76,10 +81,12 @@ router.get("/:id", async (req, res) => {
  *               $ref: '#/components/schemas/User'
  *       '401':
  *         $ref: '#/components/responses/Unauthorized'
+ *       '403':
+ *         $ref: '#/components/responses/Forbidden'
  *       '404':
  *         $ref: '#/components/responses/NotFound'
  */
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", requireAdminOrOwner, async (req, res) => {
   const deletedUser = await deleteUser(Number(req.params.id));
   if (!deletedUser) return res.status(404).json({ error: "User not found" });
 
