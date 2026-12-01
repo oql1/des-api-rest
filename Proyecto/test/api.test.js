@@ -7,7 +7,7 @@ const { default: app } = await import("../src/app.js");
 
 test("POST /api/auth/register crea el usuario y permite verificar su perfil", async () => {
   const newUser = {
-    name: "Test User",
+    username: "Test User",
     email: `supertest-${Date.now()}@example.com`,
     password: "Supertest123!",
   };
@@ -19,7 +19,7 @@ test("POST /api/auth/register crea el usuario y permite verificar su perfil", as
 
   const expectedUser = {
     id: registration.body.id,
-    name: newUser.name,
+    username: newUser.username,
     email: newUser.email,
     role: "user",
   };
@@ -98,7 +98,7 @@ test("POST /api/auth/register crea el usuario y permite verificar su perfil", as
 
 test("el registro concurrente conserva correos únicos", async () => {
   const newUser = {
-    name: "Concurrent User",
+    username: "Concurrent User",
     email: "concurrent@example.com",
     password: "Supertest123!",
   };
@@ -109,10 +109,24 @@ test("el registro concurrente conserva correos únicos", async () => {
   assert.deepEqual(responses.map((response) => response.status).sort(), [201, 409]);
 });
 
+test("el registro acepta username de hasta 32 caracteres", async () => {
+  const data = { username: "a".repeat(32), email: "length@example.com", password: "Supertest123!" };
+  const response = await request(app).post("/api/auth/register").send(data).expect(201);
+  assert.equal(response.body.username, data.username);
+  await request(app)
+    .post("/api/auth/register")
+    .send({ ...data, username: "a".repeat(33) })
+    .expect(400);
+  await request(app)
+    .post("/api/auth/register")
+    .send({ name: "Test", email: "old-field@example.com", password: data.password })
+    .expect(400);
+});
+
 test("un administrador puede eliminar otro usuario", async () => {
   const registration = await request(app)
     .post("/api/auth/register")
-    .send({ name: "Delete User", email: "delete@example.com", password: "Supertest123!" })
+    .send({ username: "Delete User", email: "delete@example.com", password: "Supertest123!" })
     .expect(201);
   const login = await request(app)
     .post("/api/auth/login")

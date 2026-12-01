@@ -20,7 +20,7 @@ const router = Router();
  *           schema:
  *             $ref: '#/components/schemas/RegisterInput'
  *           example:
- *             name: Carla
+ *             username: Carla
  *             email: carla@example.com
  *             password: Carla123!
  *     responses:

@@ -7,17 +7,17 @@
  *       additionalProperties: false
  *       required:
  *         - id
- *         - name
+ *         - username
  *         - email
  *         - role
  *       properties:
  *         id:
  *           type: integer
  *           minimum: 1
- *         name:
+ *         username:
  *           type: string
  *           minLength: 1
- *           maxLength: 100
+ *           maxLength: 32
  *         email:
  *           type: string
  *           format: email
@@ -28,14 +28,14 @@
  *       type: object
  *       additionalProperties: false
  *       required:
- *         - name
+ *         - username
  *         - email
  *         - password
  *       properties:
- *         name:
+ *         username:
  *           type: string
  *           minLength: 1
- *           maxLength: 100
+ *           maxLength: 32
  *         email:
  *           type: string
  *           format: email

@@ -2,8 +2,8 @@ import { hashPassword } from "../utils/passwords.js";
 
 // Almacenamiento en memoria; las contraseñas de ejemplo se guardan como hashes.
 const users = [
-  { id: 1, name: "Alice", email: "alice@example.com", role: "admin", password: await hashPassword("Alice123!") },
-  { id: 2, name: "Bob", email: "bob@example.com", role: "user", password: await hashPassword("Bob12345!") },
+  { id: 1, username: "Alice", email: "alice@example.com", role: "admin", password: await hashPassword("Alice123!") },
+  { id: 2, username: "Bob", email: "bob@example.com", role: "user", password: await hashPassword("Bob12345!") },
 ];
 
 let nextId = Math.max(...users.map((user) => user.id), 0) + 1;
