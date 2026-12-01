@@ -1,25 +1,6 @@
-import { fileURLToPath } from "node:url";
-import swaggerJsdoc from "swagger-jsdoc";
+import { readFileSync } from "node:fs";
+import { load } from "js-yaml";
 
-export const swaggerSpec = swaggerJsdoc({
-  failOnErrors: true,
-  definition: {
-    openapi: "3.0.3",
-    info: {
-      title: "API del proyecto final",
-      version: "1.0.0",
-      description: "Registro, inicio de sesión y administración de usuarios.",
-    },
-    servers: [{ url: "/" }],
-    tags: [{ name: "Autenticación" }, { name: "Usuarios" }],
-    security: [{ bearerAuth: [] }],
-    components: {
-      securitySchemes: {
-        bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" },
-      },
-    },
-  },
-  apis: ["../routes/*.js", "../schemas/swagger.js"].map((file) =>
-    fileURLToPath(new URL(file, import.meta.url)).replaceAll("\\", "/"),
-  ),
-});
+export const swaggerSpec = load(
+  readFileSync(new URL("../../docs/api/openapi.yaml", import.meta.url), "utf8"),
+);
