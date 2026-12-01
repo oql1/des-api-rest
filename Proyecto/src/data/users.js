@@ -6,11 +6,11 @@ import { hashPassword, verifyPassword } from "../utils/passwords.js";
 
 // Usuarios de ejemplo para desarrollo; solo se conservan sus hashes en memoria.
 const users = [
-  { id: 1, name: "Alice", email: "alice@example.com", passwordHash: await hashPassword("Alice123!") },
-  { id: 2, name: "Bob", email: "bob@example.com", passwordHash: await hashPassword("Bob12345!") },
+  { id: 1, name: "Alice", email: "alice@example.com", password: await hashPassword("Alice123!") },
+  { id: 2, name: "Bob", email: "bob@example.com", password: await hashPassword("Bob12345!") },
 ];
 
-function publicUser({ passwordHash, ...user }) {
+function publicUser({ password, ...user }) {
   return user;
 }
 
@@ -42,10 +42,10 @@ export function findUserById(id) {
  */
 export async function createUser({ password, ...data }) {
   const email = data.email.trim().toLowerCase();
-  const passwordHash = await hashPassword(password);
+  const hashedPassword = await hashPassword(password);
   if (users.some((user) => user.email === email)) return undefined;
 
-  const user = { ...data, email, passwordHash, id: nextId++ };
+  const user = { ...data, email, password: hashedPassword, id: nextId++ };
   users.push(user);
   return publicUser(user);
 }
@@ -58,7 +58,7 @@ export async function createUser({ password, ...data }) {
  */
 export async function authenticateUser(email, password) {
   const user = users.find((user) => user.email === email.trim().toLowerCase());
-  if (!user || !(await verifyPassword(password, user.passwordHash))) return undefined;
+  if (!user || !(await verifyPassword(password, user.password))) return undefined;
   return publicUser(user);
 }
 
