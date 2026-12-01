@@ -23,7 +23,6 @@ const router = Router();
  *             name: Carla
  *             email: carla@example.com
  *             password: Carla123!
- *             age: 24
  *     responses:
  *       '201':
  *         description: Usuario registrado, sin contraseña ni hash.

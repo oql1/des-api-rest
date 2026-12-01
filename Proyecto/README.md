@@ -30,7 +30,7 @@ Para iniciar sin modo de vigilancia, usa `pnpm start`.
 | DELETE | `/api/users/:id` | Eliminar un usuario |
 
 El registro y el login son públicos. Las demás rutas requieren `Authorization: Bearer <accessToken>`.
-El registro recibe `name`, `email`, `password`, `age` y opcionalmente `phone`.
+El registro recibe `name`, `email` y `password`.
 Devuelve 201 con el usuario creado, sin contraseña ni hash. Después del registro,
 inicia sesión con ese correo y contraseña para obtener el JWT.
 El login devuelve `accessToken`, firmado con HS256 y válido durante una hora.
@@ -39,7 +39,7 @@ El login devuelve `accessToken`, firmado con HS256 y válido durante una hora.
 Las cuentas se crean únicamente mediante el registro. La creación de usuarios desde
 `/api/users` queda pendiente para cuando se incorporen roles y permisos.
 
-Para registrarse son obligatorios `name`, `email`, `password` y `age`; `phone` es opcional.
+Para registrarse son obligatorios `name`, `email` y `password`.
 La contraseña debe tener entre 8 y 128 caracteres. Los correos son únicos; un correo
 duplicado devuelve 409. Las contraseñas se guardan como hashes con sal mediante
 `scrypt` y nunca se incluyen en las respuestas de la API.

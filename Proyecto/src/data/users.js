@@ -1,13 +1,13 @@
 import { hashPassword, verifyPassword } from "../utils/passwords.js";
 
 /**
- * @typedef {{ id: number, name: string, email: string, age: number, phone?: string }} User
+ * @typedef {{ id: number, name: string, email: string }} User
  */
 
 // Usuarios de ejemplo para desarrollo; solo se conservan sus hashes en memoria.
 const users = [
-  { id: 1, name: "Alice", email: "alice@example.com", age: 25, passwordHash: await hashPassword("Alice123!") },
-  { id: 2, name: "Bob", email: "bob@example.com", age: 30, passwordHash: await hashPassword("Bob12345!") },
+  { id: 1, name: "Alice", email: "alice@example.com", passwordHash: await hashPassword("Alice123!") },
+  { id: 2, name: "Bob", email: "bob@example.com", passwordHash: await hashPassword("Bob12345!") },
 ];
 
 function publicUser({ passwordHash, ...user }) {

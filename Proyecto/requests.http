@@ -8,8 +8,7 @@ Content-Type: application/json
 {
   "name": "Diego",
   "email": "diego@example.com",
-  "password": "Diego123!",
-  "age": 22
+  "password": "Diego123!"
 }
 
 ### Iniciar sesión con el usuario registrado
@@ -46,8 +45,7 @@ Content-Type: application/json
 
 {
   "name": " ",
-  "email": "correo-invalido",
-  "age": -1
+  "email": "correo-invalido"
 }
 
 ### Eliminar un usuario

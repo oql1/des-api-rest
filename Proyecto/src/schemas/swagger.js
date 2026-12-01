@@ -9,7 +9,6 @@
  *         - id
  *         - name
  *         - email
- *         - age
  *       properties:
  *         id:
  *           type: integer
@@ -21,13 +20,6 @@
  *         email:
  *           type: string
  *           format: email
- *         age:
- *           type: integer
- *           minimum: 0
- *           maximum: 120
- *         phone:
- *           type: string
- *           pattern: ^\+?[0-9]{7,15}$
  *     RegisterInput:
  *       type: object
  *       additionalProperties: false
@@ -35,7 +27,6 @@
  *         - name
  *         - email
  *         - password
- *         - age
  *       properties:
  *         name:
  *           type: string
@@ -49,13 +40,6 @@
  *           minLength: 8
  *           maxLength: 128
  *           writeOnly: true
- *         age:
- *           type: integer
- *           minimum: 0
- *           maximum: 120
- *         phone:
- *           type: string
- *           pattern: ^\+?[0-9]{7,15}$
  *     LoginInput:
  *       type: object
  *       required:

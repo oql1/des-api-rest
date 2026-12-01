@@ -10,7 +10,6 @@ test("POST /api/auth/register crea el usuario y permite verificar su perfil", as
     name: "Test User",
     email: `supertest-${Date.now()}@example.com`,
     password: "Supertest123!",
-    age: 28,
   };
 
   const registration = await request(app)
@@ -22,7 +21,6 @@ test("POST /api/auth/register crea el usuario y permite verificar su perfil", as
     id: registration.body.id,
     name: newUser.name,
     email: newUser.email,
-    age: newUser.age,
   };
   assert.deepEqual(registration.body, expectedUser);
 
