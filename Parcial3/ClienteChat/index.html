@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cliente de chat WebSocket</title>
+    <link rel="stylesheet" href="index.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Mi sala de chat</h1>
+        <p>Comunicación en tiempo real</p>
+      </header>
+      <div class="content">
+        <label for="serverUrl">Dirección del servidor</label>
+        <input id="serverUrl" type="url" value="ws://192.168.168.236:8080" />
+        <div class="actions">
+          <button id="connectBtn" type="button">Conectar</button>
+          <button id="disconnectBtn" class="secondary" type="button" disabled>Desconectar</button>
+        </div>
+        <div id="status" role="status">Desconectado</div>
+        <ul id="messages" aria-label="Mensajes del chat" aria-live="polite"></ul>
+        <label for="messageInput">Tu mensaje</label>
+        <textarea id="messageInput" placeholder="Escribe aquí..."></textarea>
+        <div class="actions">
+          <button id="sendBtn" type="button" disabled>Enviar mensaje</button>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      const serverUrl = document.getElementById("serverUrl");
+      const connectBtn = document.getElementById("connectBtn");
+      const disconnectBtn = document.getElementById("disconnectBtn");
+      const statusEl = document.getElementById("status");
+      const messageInput = document.getElementById("messageInput");
+      const sendBtn = document.getElementById("sendBtn");
+      const messagesEl = document.getElementById("messages");
+      let socket;
+      let connectionError = false;
+
+      function addMessage(text, mine = false) {
+        const li = document.createElement("li");
+        li.textContent = text;
+        if (mine) li.classList.add("mine");
+        messagesEl.appendChild(li);
+      }
+
+      connectBtn.addEventListener("click", () => {
+        try {
+          socket = new WebSocket(serverUrl.value.trim());
+        } catch (error) {
+          statusEl.textContent = "Dirección WebSocket inválida";
+          return;
+        }
+
+        connectionError = false;
+        statusEl.textContent = "Conectando...";
+        connectBtn.disabled = true;
+        serverUrl.disabled = true;
+        disconnectBtn.disabled = false;
+
+        socket.addEventListener("open", () => {
+          statusEl.textContent = "Conectado";
+          sendBtn.disabled = false;
+        });
+        socket.addEventListener("message", (event) => {
+          addMessage(`Servidor: ${event.data}`);
+        });
+        socket.addEventListener("error", () => {
+          connectionError = true;
+          statusEl.textContent = "Error de conexión";
+        });
+        socket.addEventListener("close", () => {
+          statusEl.textContent = connectionError ? "Error de conexión" : "Desconectado";
+          sendBtn.disabled = true;
+          disconnectBtn.disabled = true;
+          connectBtn.disabled = false;
+          serverUrl.disabled = false;
+        });
+      });
+
+      disconnectBtn.addEventListener("click", () => socket.close());
+      sendBtn.addEventListener("click", () => {
+        const message = messageInput.value.trim();
+        if (!message || socket.readyState !== WebSocket.OPEN) return;
+        socket.send(message);
+        addMessage(`Tú: ${message}`, true);
+        messageInput.value = "";
+        messageInput.focus();
+      });
+    </script>
+  </body>
+</html>
