@@ -5,7 +5,7 @@ import { swaggerSpec } from "../config/swagger.js";
 const router = Router();
 
 router.get("/openapi.json", (req, res) => res.json(swaggerSpec));
-router.use("/", swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
+router.get("/", swaggerUi.setup(swaggerSpec, {
   swaggerOptions: { validatorUrl: null },
 }));
 
