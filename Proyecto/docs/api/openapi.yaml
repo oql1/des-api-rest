@@ -1,7 +1,7 @@
 openapi: 3.0.3
 
 info:
-  title: API del proyecto final
+  title: Documentación de la API
   version: 1.0.0
   description: Administración de usuarios, proyectos y tareas.
 

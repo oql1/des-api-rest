@@ -1,5 +1,3 @@
-# Documentación de la API
-
 Esta página describe la API REST para usuarios, proyectos y tareas. Usa las
 operaciones de esta documentación para consultar los parámetros, los cuerpos
 de solicitud y las respuestas disponibles.
